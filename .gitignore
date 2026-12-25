@@ -1,0 +1,20 @@
+# Build output
+*.o
+*.out
+sentinel
+sentinel-lite
+
+# Debug / temporary files
+*.d
+core
+vgcore.*
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db

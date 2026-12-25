@@ -1,0 +1,83 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include <unistd.h>
+#include <sys/stat.h>
+#include <stdio.h>
+#include <string.h>
+#include <dirent.h>
+#include <limits.h>
+
+#include "scanner.h"
+
+int scan_directory(const char *path) {
+    DIR *dir = opendir(path);
+
+    if (dir == NULL) {
+        perror("Cannot open directory");
+        return -1;
+    }
+
+    struct dirent *entry; // hold one entry at a time
+
+    while ((entry = readdir(dir)) != NULL) {
+        // skip . and ..
+        if (strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0)
+            continue;
+
+        char full_path[PATH_MAX];
+        snprintf(full_path, sizeof(full_path), "%s/%s", path, entry->d_name);
+
+        int written = snprintf(full_path, sizeof(full_path),
+                            "%s/%s", path, entry->d_name);
+
+        if (written < 0) {
+            fprintf(stderr, "Formatting failed!\n");
+            return -1;
+        }
+
+        if ((size_t)written >= sizeof(full_path)) {
+            fprintf(stderr, "Path is too long!\n");
+            return -1;
+        }
+
+        scan_path(full_path);
+    }
+
+    closedir(dir);
+    return 0;
+}
+
+int scan_path(const char *path) {
+    struct stat file_info;
+
+    // check whether the path exists
+    if (lstat(path, &file_info) == -1) {
+        perror(path);
+        return -1;
+    }
+
+    const char *type = "other";
+
+    if (S_ISDIR(file_info.st_mode)) {
+        type = "directory";
+    } else if (S_ISREG(file_info.st_mode)) {
+        type = "file";
+    } else if (S_ISSOCK(file_info.st_mode)) {
+        type = "socket";
+    } 
+
+    printf("%-50s  %s", path, type);
+
+    if (S_ISREG(file_info.st_mode)) {
+        printf(" %lld bytes", (long long)file_info.st_size);
+    }
+
+    printf("\n");
+
+    if (S_ISDIR(file_info.st_mode)) {
+        return scan_directory(path);
+    }
+
+    return 0;
+}
