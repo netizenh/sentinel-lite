@@ -77,8 +77,7 @@ int scan_path(const char *path) {
         snprintf(type_text, sizeof(type_text), "%s", type);
     }
 
-    printf("%-50s %-20s", path, type_text);
-
+    printf("%-20s", type_text);
     print_permissions(path);
 
     if (S_ISDIR(file_info.st_mode)) {

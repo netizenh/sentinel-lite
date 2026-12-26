@@ -6,7 +6,7 @@
 void print_permissions(const char *path) {
     struct stat file_info;
 
-    if (stat(path, &file_info) == -1) {
+    if (lstat(path, &file_info) == -1) {
         perror("stat");
         return;
     }
@@ -27,12 +27,14 @@ void print_permissions(const char *path) {
     
     permissions[9] = '\0';
 
-    printf("%-12s", permissions);
+    printf(" %-12s", permissions);
 
-    if (file_info.st_mode & S_IWOTH) {
-        printf("  [MEDIUM] World-writable");
+    const char *warning = "";
+
+    if (!S_ISLNK(file_info.st_mode) && (file_info.st_mode & S_IWOTH)) {
+        warning = "[MEDIUM] World-writable";
     }
 
-    printf("\n");
+    printf(" %-25s %s\n", warning, path);
 }
 
