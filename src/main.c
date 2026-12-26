@@ -18,7 +18,5 @@ int main(int argc, char *argv[]) {
         return -1;
     }
 
-    print_permissions(argv[1]);
-
     return 0;
 }

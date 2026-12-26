@@ -8,6 +8,7 @@
 #include <limits.h>
 
 #include "scanner.h"
+#include "permissions.h"
 
 int scan_directory(const char *path) {
     DIR *dir = opendir(path);
@@ -67,13 +68,18 @@ int scan_path(const char *path) {
         type = "socket";
     } 
 
-    printf("%-50s  %s", path, type);
+    char type_text[40];
 
     if (S_ISREG(file_info.st_mode)) {
-        printf(" %lld bytes", (long long)file_info.st_size);
+        snprintf(type_text, sizeof(type_text), "%s %6lld bytes",
+                 type, (long long)file_info.st_size);
+    } else {
+        snprintf(type_text, sizeof(type_text), "%s", type);
     }
 
-    printf("\n");
+    printf("%-50s %-20s", path, type_text);
+
+    print_permissions(path);
 
     if (S_ISDIR(file_info.st_mode)) {
         return scan_directory(path);
