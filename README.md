@@ -19,5 +19,5 @@ make
 Example:
 
 ```bash
-./sentinel /home/user/testdir
+./sentinel /scan /home/user/testdir
 ```
