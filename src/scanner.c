@@ -6,6 +6,7 @@
 #include <string.h>
 #include <dirent.h>
 #include <limits.h>
+#include <errno.h>
 
 #include "scanner.h"
 #include "permissions.h"
@@ -14,7 +15,7 @@ int scan_directory(const char *path) {
     DIR *dir = opendir(path);
 
     if (dir == NULL) {
-        perror("Cannot open directory");
+        printf("%34s\033[90m[SKIPPED] %s\033[0m\n", "", strerror(errno));;
         return -1;
     }
 
