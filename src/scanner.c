@@ -67,7 +67,9 @@ int scan_path(const char *path) {
         type = "file";
     } else if (S_ISSOCK(file_info.st_mode)) {
         type = "socket";
-    } 
+    } else if (S_ISLNK(file_info.st_mode)) {
+        type = "symlink";
+    }
 
     char type_text[40];
 

@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <scanner.h>
 #include <permissions.h>
+#include <string.h>
 
 int main(int argc, char *argv[]) {
 
@@ -9,13 +10,18 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    printf("Scanning: %s\n\n", argv[1]);
+    if (argc < 3 || strcmp(argv[1], "scan") != 0) {
+        fprintf(stderr, "Usage: %s scan <directory>\n", argv[0]);
+        return 1; 
+    }
 
-    int result = scan_path(argv[1]);
+    printf("Scanning: %s\n\n", argv[2]);
+
+    int result = scan_path(argv[2]);
 
     if (result == -1) {
         printf("Scan failed.\n");
-        return -1;
+        return 1;
     }
 
     return 0;
