@@ -10,12 +10,15 @@
 
 #include "scanner.h"
 #include "permissions.h"
+#include "hashing.h"
+
+int hash_only = 0;
 
 int scan_directory(const char *path) {
     DIR *dir = opendir(path);
 
     if (dir == NULL) {
-        printf("%34s\033[90m[SKIPPED] %s\033[0m\n", "", strerror(errno));;
+        printf("%56s\033[90m└ skipped: %s\033[0m\n", "", strerror(errno));
         return -1;
     }
 
@@ -80,8 +83,14 @@ int scan_path(const char *path) {
         snprintf(type_text, sizeof(type_text), "%s", type);
     }
 
-    printf("%-20s", type_text);
-    print_permissions(path);
+    if (hash_only) {
+        if (S_ISREG(file_info.st_mode)) {
+            print_hash(path);
+        }
+    } else {
+        printf("%-20s", type_text);
+        print_permissions(path);
+    }
 
     if (S_ISDIR(file_info.st_mode)) {
         return scan_directory(path);

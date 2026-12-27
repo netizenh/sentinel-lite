@@ -52,9 +52,9 @@ void print_permissions(const char *path) {
     const char *warning = "";
 
     if (!S_ISLNK(file_info.st_mode) && (file_info.st_mode & S_IWOTH)) {
-        warning = "[MEDIUM] World-writable";
+        warning = "World-writable!";
     }
 
-    printf(" %-25s %s\n", warning, path);
+    printf(" %s  \033[38;5;179m%s\033[0m\n", path, warning);
 }
 
