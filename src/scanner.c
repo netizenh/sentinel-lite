@@ -13,12 +13,19 @@
 #include "hashing.h"
 
 int hash_only = 0;
+int files_scanned = 0;
+int audit_only = 0;
+int issues_found = 0;
+int hash_errors = 0;
+char findings[100][4096];
 
 int scan_directory(const char *path) {
     DIR *dir = opendir(path);
 
     if (dir == NULL) {
-        printf("%56s\033[90m└ skipped: %s\033[0m\n", "", strerror(errno));
+        if (!audit_only) {
+            printf("%56s\033[90m└ skipped: %s\033[0m\n", "", strerror(errno));
+        }
         return -1;
     }
 
@@ -83,11 +90,30 @@ int scan_path(const char *path) {
         snprintf(type_text, sizeof(type_text), "%s", type);
     }
 
+    if (S_ISREG(file_info.st_mode)) {
+        files_scanned++;
+    }
+
+    if (!S_ISLNK(file_info.st_mode) && (file_info.st_mode & S_IWOTH)) {
+        if (issues_found < 100) {
+            snprintf(findings[issues_found], 4096, "%s", path);
+        }
+        issues_found++;
+    }
+
+    if (audit_only && S_ISREG(file_info.st_mode)) {
+        char hash[65];
+
+        if (hash_file(path, hash) != 0) {
+            hash_errors++;
+        }
+    }
+
     if (hash_only) {
         if (S_ISREG(file_info.st_mode)) {
             print_hash(path);
         }
-    } else {
+    } else if (!audit_only) {
         printf("%-20s", type_text);
         print_permissions(path);
     }

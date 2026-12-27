@@ -38,7 +38,7 @@ int hash_file(const char *path, char output[65]) {
     unsigned int length = 0;
 
     if (ok && EVP_DigestFinal_ex(context, digest, &length) != 1) {
-        ok = 1;
+        ok = 0;
     }
 
     if (ok) {
