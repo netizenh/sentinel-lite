@@ -51,7 +51,9 @@ int main(int argc, char *argv[]) {
     }
 
     if (strcmp(argv[1], "audit") == 0) {
-        printf("FILES SCANNED:    %d\n", files_scanned);
+        printf("FILES SCANNED:      %d\n\n", files_scanned);
+
+        printf("FOLDERS SKIPPED:    %d\n", folders_skipped);
 
         printf("\nPERMISSION AUDIT:\n");
         printf("  Potential issues: %d\n", issues_found);

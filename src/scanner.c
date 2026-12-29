@@ -12,17 +12,19 @@
 #include "permissions.h"
 #include "hashing.h"
 
-int hash_only = 0;
-int files_scanned = 0;
 int audit_only = 0;
-int issues_found = 0;
+int hash_only = 0;
 int hash_errors = 0;
+int files_scanned = 0;
+int folders_skipped = 0;
+int issues_found = 0;
 char findings[100][4096];
 
 int scan_directory(const char *path) {
     DIR *dir = opendir(path);
 
     if (dir == NULL) {
+        folders_skipped++;
         if (!audit_only) {
             printf("%56s\033[90m└ skipped: %s\033[0m\n", "", strerror(errno));
         }
