@@ -6,7 +6,14 @@
 #include "permissions.h"
 #include "hashing.h"
 
+#define VERSION "1.0"
+
 int main(int argc, char *argv[]) {
+
+    if (argc == 2 && strcmp(argv[1], "--version") == 0) {
+        printf("Sentinel Lite v%s\n", VERSION);
+        return 0;
+    }
 
     if (argc < 3 || (strcmp(argv[1], "scan") != 0 &&
                      strcmp(argv[1], "hash") != 0 &&
