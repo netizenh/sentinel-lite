@@ -1,4 +1,5 @@
 #define _POSIX_C_SOURCE 200809L
+#define _DEFAULT_SOURCE
 
 #include <unistd.h>
 #include <sys/stat.h>
@@ -96,7 +97,7 @@ int scan_path(const char *path) {
         files_scanned++;
     }
 
-    if (!S_ISLNK(file_info.st_mode) && (file_info.st_mode & S_IWOTH)) {
+    if (is_insecure_world_writable(&file_info)) {
         if (issues_found < 100) {
             snprintf(findings[issues_found], 4096, "%s", path);
         }
@@ -126,3 +127,5 @@ int scan_path(const char *path) {
 
     return 0;
 }
+
+
