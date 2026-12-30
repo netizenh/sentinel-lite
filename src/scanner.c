@@ -19,7 +19,7 @@ int hash_errors = 0;
 int files_scanned = 0;
 int folders_skipped = 0;
 int issues_found = 0;
-char findings[100][4096];
+Finding findings[100];
 
 int scan_directory(const char *path) {
     DIR *dir = opendir(path);
@@ -27,7 +27,7 @@ int scan_directory(const char *path) {
     if (dir == NULL) {
         folders_skipped++;
         if (!audit_only) {
-            printf("%56s\033[90m└ skipped: %s\033[0m\n", "", strerror(errno));
+            printf("%*s\033[90m└ skipped: %s\033[0m\n", path_column, "", strerror(errno));
         }
         return -1;
     }
@@ -75,31 +75,33 @@ int scan_path(const char *path) {
     const char *type = "other";
 
     if (S_ISDIR(file_info.st_mode)) {
-        type = "directory";
+        type = "dir";
     } else if (S_ISREG(file_info.st_mode)) {
         type = "file";
     } else if (S_ISSOCK(file_info.st_mode)) {
-        type = "socket";
+        type = "sock";
     } else if (S_ISLNK(file_info.st_mode)) {
-        type = "symlink";
-    }
-
-    char type_text[40];
-
-    if (S_ISREG(file_info.st_mode)) {
-        snprintf(type_text, sizeof(type_text), "%s %6lld bytes",
-                 type, (long long)file_info.st_size);
-    } else {
-        snprintf(type_text, sizeof(type_text), "%s", type);
+        type = "link";
     }
 
     if (S_ISREG(file_info.st_mode)) {
         files_scanned++;
     }
 
-    if (is_insecure_world_writable(&file_info)) {
+    if (is_insecure_world_writable(&file_info) || is_suid_sgid(&file_info)) {
         if (issues_found < 100) {
-            snprintf(findings[issues_found], 4096, "%s", path);
+            snprintf(findings[issues_found].path, sizeof(findings[issues_found].path), "%s", path);
+
+            if (is_suid_sgid(&file_info)) {
+                findings[issues_found].reason = "SUID/SGID";
+                findings[issues_found].severity = "HIGH";
+            } else if (S_ISSOCK(file_info.st_mode)) {
+                findings[issues_found].reason = "World-writable socket";
+                findings[issues_found].severity = "INFO";
+            } else {
+                findings[issues_found].reason = "World-writable";
+                findings[issues_found].severity = "MEDIUM";
+            }
         }
         issues_found++;
     }
@@ -117,7 +119,7 @@ int scan_path(const char *path) {
             print_hash(path);
         }
     } else if (!audit_only) {
-        printf("%-20s", type_text);
+        printf("%-4s", type);
         print_permissions(path);
     }
 
@@ -127,5 +129,3 @@ int scan_path(const char *path) {
 
     return 0;
 }
-
-

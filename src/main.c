@@ -6,7 +6,7 @@
 #include "permissions.h"
 #include "hashing.h"
 
-#define VERSION "1.0"
+#define VERSION "1.1"
 
 int main(int argc, char *argv[]) {
 
@@ -15,10 +15,33 @@ int main(int argc, char *argv[]) {
         return 0;
     }
 
+    if (argc == 4 && strcmp(argv[1], "check") == 0) {
+        char hash[65];
+
+        if (hash_file(argv[2], hash) != 0) {
+            fprintf(stderr, "Could not hash %s\n", argv[2]);
+            return 1;
+        }
+
+        if (strcmp(hash, argv[3]) == 0) {
+            printf("Unchanged: %s\n", argv[2]);
+        } else {
+            printf("CHANGED: %s\n", argv[2]);
+        }
+        return 0;
+    }
+
     if (argc < 3 || (strcmp(argv[1], "scan") != 0 &&
                      strcmp(argv[1], "hash") != 0 &&
                      strcmp(argv[1], "audit") != 0)) {
-        fprintf(stderr, "Usage: %s scan|hash|audit <path>\n", argv[0]);
+        fprintf(stderr,
+        "Usage:\n"
+        "  %s scan <path>              List files and permissions\n"
+        "  %s hash <path>              Show SHA-256 hashes\n"
+        "  %s audit <path>             Summary of potential issues\n"
+        "  %s check <file> <old-hash>  See if a file changed\n"
+        "  %s --version                Show the version\n",
+        argv[0], argv[0], argv[0], argv[0], argv[0]);
         return 1;
     }
 
@@ -51,6 +74,8 @@ int main(int argc, char *argv[]) {
 
     audit_only = strcmp(argv[1], "audit") == 0;
 
+    measure_widths(argv[2]);
+
     int result = scan_path(argv[2]);
     if (result == -1) {
         printf("Scan failed.\n");
@@ -74,8 +99,21 @@ int main(int argc, char *argv[]) {
 
         printf("\nSECURITY FINDINGS:\n");
         for (int i = 0; i < issues_found && i < 100; i++) {
-            printf("  \033[38;5;179m[MEDIUM]\033[0m World-writable: %s\n", findings[i]);
+            if (strcmp(findings[i].severity, "HIGH") == 0)
+                printf("  \033[31m[%s]\033[0m %s: %s\n",
+                    findings[i].severity, findings[i].reason, findings[i].path);
+            else if (strcmp(findings[i].severity, "INFO") == 0)
+                printf("  \033[38;5;109m[%s]\033[0m %s: %s\n",
+                    findings[i].severity, findings[i].reason, findings[i].path);
+            else
+                printf("  \033[38;5;179m[%s]\033[0m %s: %s\n",
+                    findings[i].severity, findings[i].reason, findings[i].path);
         }
+
+        if (issues_found > 100) {
+            printf("  List cut off: showing 100 of %d findings\n", issues_found);
+        }
+        
         if (issues_found == 0) {
             printf("  None\n");
         }
@@ -87,4 +125,3 @@ int main(int argc, char *argv[]) {
 
     return 0;
 }
-
